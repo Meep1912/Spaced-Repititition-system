@@ -39,8 +39,6 @@ def get_data():
     return combined
 
 
-
-
 def convert(key,value):
     bool_fields = {"Suspended, Leech"} # list of what fields should want booleen
     int_fields = {"Interval", "Repeats", "Lapses"} # what fields should expect int
@@ -61,7 +59,6 @@ def convert(key,value):
     return value # everything else stays a string    
 
 
- 
 def decode_filters(entry):
         filters = {
             "Deck":None,
@@ -121,82 +118,93 @@ def clear_frame(frame):
 def draw_elements():
 
     global card_view
-
     clear_frame(card_view)
 
     def draw_main_area(card_view):
+        main_area = Frame(card_view,height=250,width=250)   
+        Search_Bar = Entry(main_area,width=50)
+        scroll_bar = Scrollbar(main_area)
+
+        trev = ttk.Treeview(main_area,
+                            selectmode="browse",
+                            yscrollcommand=scroll_bar.set,
+                            style="Heading.Treeview")
+
+        trev["columns"] = ("0","1","2","3","4")
+        trev["show"] = "headings"
+
+        trev.column("0", width=90)
+        trev.column("1", width=90)
+        trev.column("2", width=90)
+        trev.column("3", width=90)
+        trev.column("4", width=90)
+
+        trev.heading("0", text = "Deck")
+        trev.heading("1", text="Front")
+        trev.heading("2", text="Back")
+        trev.heading("3", text = "Due")
+        trev.heading("4", text = "Suspended")
+
+        cardIds = []
+
+        def on_select(event):
+                        selection = trev.selection()
+                        if selection:  
+                            where = trev.index(selection[0])
+                            Add_Card_View.draw_elements_edit_card(cardIds[where]) 
+
+        trev.bind("<<TreeviewSelect>>",on_select)
+        trev.place(x=100,y=100)
+        scroll_bar.configure(command=trev.yview)
 
         def draw_filtered_cards(filters):
-            
+            trev.delete(*trev.get_children())
+            cardIds.clear()
 
-            trev = ttk.Treeview(main_area,
-                                   selectmode="browse",
-                                   yscrollcommand=scroll_bar.set,
-                                   style="Heading.Treeview")
-
-            trev["columns"] = ("0","1","2","3","4")
-
-            trev["show"] = "headings"
-            
-            trev.column("0", width=90)
-            trev.column("1", width=90)
-            trev.column("2", width=90)
-            trev.column("3", width=90)
-            trev.column("4", width=90)
-
-            trev.heading("0", text = "Deck")
-            trev.heading("1", text = "Front")
-            trev.heading("2", text = "Back")
-            trev.heading("3", text = "Due")
-            trev.heading("4", text = "Suspended")
-
-            trev.pack()
-
-            i = 0
             data = get_data()
-
-            cardIds = []
-
-            def on_select(event):
-                selection = trev.selection()
-                where = trev.index(selection)
-                if selection:                        
-                    what_card_was_clicked = cardIds[where]
-                    
-                    Add_Card_View.draw_elements_edit_card(what_card_was_clicked)
-
+            card_types = Data.get_file_data("card_types")        
 
             for card_id, card in data.items():
-
                 # all checks if the card satisfies every filter
-                matches = all(card[field] == value
-                            
+                matches = all(card.get(field) == value
                             for field, value in filters.items()
                             # skips any filters that isnt selected (none)
                             if value is not None)
+                card_type = card_types[card["Card_Type"]] # get card_type info
                 if matches: # if the card satisfies every filters, adds the card
-                    values = [
-                        card["Deck"],
-                        card["Front"],
-                        card["Back"],
-                        card["Due"],
-                        str(card["Suspended"])]
-                    
+                    values = []
+                    values.append(card["Deck"]) # get cards deck name
+                    # front and back
+                    has_front = False
+                    has_back = False
+                    for value in card_type.keys():
+                        if has_front and has_back:
+                            break
+                        elif card_type[value][1] == "Text":
+                            if (card_type[value][0] == "Front") and (has_front == False):
+                                values.append(card[value])
+                                has_front = True
+                            elif card_type[value][0] == "Back" and (has_back == False):
+                                values.append(card[value])
+                                has_back = True
+                    if not has_front:
+                        values.append("")
+                    if not has_back:
+                        values.append("")
+
+                    values.append(card["Due"])
+                    values.append(str(card["Suspended"]))
                     cardIds.append(card_id)
-
                     trev.insert("","end",text="L1", values=values)
-                    i += 1
-                    
 
 
-            trev.bind("<<TreeviewSelect>>", on_select)
-            trev.place(x=100,y=100)
-            scroll_bar.configure(command=trev.yview)
 
-        main_area = Frame(card_view,height=250,width=250)   
-        Search_Bar = Entry(main_area,width=50)
+
+
+
+        
         Submit_Btn = Button(main_area,width=10,command=lambda:draw_filtered_cards(decode_filters(Search_Bar.get())),text="Search" )
-        scroll_bar = Scrollbar(main_area)
+        
     
         main_area.pack(side="right",fill="both",expand=TRUE)
 

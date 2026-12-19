@@ -1,11 +1,17 @@
 import hashlib
 import os
 import shutil
-from PIL import Image   # pip install pillow
+from PIL import Image , ImageTk
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MEDIA_DIR = os.path.join(BASE_DIR, "Data_Files", "media")
 
+
+def find_media(name):
+    path = os.path.join(MEDIA_DIR, name)
+    image = Image.open(path)
+    image = ImageTk.PhotoImage(image)
+    return image
 
 def import_media(source_path):
     #Copy a file into the media folder under a hash-based name.

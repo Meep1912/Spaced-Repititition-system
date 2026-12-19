@@ -12,6 +12,7 @@ import Data
 import Scheduler
 import Stats
 import Card_Types
+import Media
 
 from Theme import theme
 from Theme import configure_styles
@@ -287,44 +288,6 @@ def Add_Deck_View():
     
 
     draw_elements(Add_Deck_view)
-
-def heatmap():
-    def reveiws_in_day(date):
-        all_stats = Data.get_file_data("stats")
-        day_stats = all_stats.get(str(date),{})
-        return ( len(day_stats) )
-
-    def colour_gradient(count):
-        if count == 0:
-            return(rgb_to_hex(189,189,189))
-        else:
-            # rgb goes from 0 - 255
-            green = min(255,60 +count*5)
-            return(rgb_to_hex(0,green,0))
-
-    def rgb_to_hex(r,g,b):
-        return f"#{r:02x}{g:02x}{b:02x}"
-    
-    def draw_days():
-        today = datetime.date.today()
-        weeks = 52
-        # Monday of the current week, then go back (weeks - 1) more weeks
-        start = today - datetime.timedelta(days=today.weekday() + 7 * (weeks - 1))
-
-        heatmap_frame = Frame(mainwindow)
-
-        for i in range((today - start).days + 1):
-            day = start + datetime.timedelta(days=i)
-            column, row = divmod(i, 7)    # row 0 = Monday ... row 6 = Sunday
-
-            Frame(heatmap_frame,
-                  bg=colour_gradient(reveiws_in_day(day)),
-                  width=12, height=12).grid(row=row, column=column, padx=1, pady=1)
-
-        heatmap_frame.place(x=100, y=400)
-
-    draw_days()
-
 def Help_View(selected_theme):
     
     # main window settings 
@@ -400,194 +363,56 @@ def Help_View(selected_theme):
     Draw_Elements(selected_theme)    
 
 
-def User_Settings_View():
 
+def heatmap():
+
+    def colour_gradient(count):
+        def rgb_to_hex(r,g,b): return f"#{r:02x}{g:02x}{b:02x}" # format rgb as a hexadecimal string
     
+        if count == 0: # if no reviews
+            return(rgb_to_hex(189,189,189)) # grey
+        else:
+            # rgb goes from 0 - 255
+            green = min(255,60+count*2) # base green of 60, plus 2 green per review
+            return(rgb_to_hex(0,green,0)) # convert to hexadecimal
 
-    def draw_elements(User_Settings_frame):
-
-        fields = {}
-
-        # Themes
-        available_themes = []    
-        for value in theme.keys():
-            available_themes.append(value)
-
-
-        themes_lbl = ttk.Label(
-            User_Settings_frame,
-            text="Themes",
-            style="Body.TLabel")
-        themes_lbl.pack(anchor=W)
-
-        themes_entry_var = StringVar()
-        themes_entry = ttk.Combobox(
-            User_Settings_frame,
-            values=available_themes,
-            style="Body.TCombobox",
-            textvariable=themes_entry_var)
-        themes_entry.pack(anchor=W)
-
-        fields["Theme"] = themes_entry_var
+    def reveiws_in_day(date):
+            all_stats = Data.get_file_data("stats") # fetch all stat data
+            day_stats = all_stats.get(str(date),{}) # get stats logged at date
+            return (len(day_stats)) # get amount of logs made
 
 
+    def draw_days():
 
+        TODAY = datetime.date.today() # todays date
+        WEEKS = 53 # total week columns
+        # Monday of the current week, then go back (weeks - 1) more weeks
+        START = TODAY - datetime.timedelta(days=TODAY.weekday() + 7 * (WEEKS - 1)) # work out when the first day is
 
+        SIZE = 12 # width and height of rectangles
+        GAP = 2
+        CELL = SIZE + GAP # unit size for each square plus gap
 
-        # Leech point
-        leechpoint_lbl = ttk.Label(
-            User_Settings_frame,
-            text="Leech Point",
-            style="Body.TLabel")
-        leechpoint_lbl.pack(anchor=W)
-
-        leechpoint_var = IntVar()
-        leechpoint_entry = ttk.Spinbox(
-            User_Settings_frame,
-            from_=0,
-            to=50,
-            style="Body.TSpinbox",
-            textvariable=leechpoint_var
-            )
-        leechpoint_entry.pack(anchor=W)
-
-        fields["Leech_Point"] = leechpoint_var
-
-
-
-
-        # Suspend leeches
-        suspend_leeches_lbl = ttk.Label(
-            User_Settings_frame,
-            text="Suspend cards when they pass leechpoint",
-            style="Body.TLabel")
-        suspend_leeches_lbl.pack(anchor=W)
-
-        suspend_leeches_var = IntVar()
-        suspend_leeches_entry = ttk.Checkbutton(
-            User_Settings_frame,
-            style="Body.TCheckbutton",
-            variable=suspend_leeches_var)
-        suspend_leeches_entry.pack(anchor=W)
-
-        fields["Suspend_Leech"] = suspend_leeches_var
-
-
-
-
-
-        # Learning steps
-        available_learning_steps = ["1, 3", "2, 3", "1,2,3,4", "1,1,2", "1,2,3"]
-
-        learning_steps_lbl = ttk.Label(
-            User_Settings_frame,
-            text="Learning Steps",
-            style="Body.TLabel")
-        learning_steps_lbl.pack(anchor=W)
-
-        learning_steps_var = StringVar()
-        learning_steps_entry = ttk.Combobox(
-            User_Settings_frame,
-            values=available_learning_steps,
-            style="Body.TCombobox",
-            textvariable=learning_steps_var)
-        learning_steps_entry.pack(anchor=W)
-
-        fields["Learning_Steps"] = learning_steps_var
-
-
-
-
-
-        # Hide rate buttons
-        hide_bar_in_review_lbl = ttk.Label(
-            User_Settings_frame,
-            text="Hide Buttons in review (use keybinds)",
-            style="Body.TLabel")
-        hide_bar_in_review_lbl.pack(anchor=W)
-
-        hide_bar_in_review_var = IntVar()
-        hide_bar_in_review_entry = ttk.Checkbutton(
-            User_Settings_frame,
-            style="Body.TCheckbutton",
-            variable=hide_bar_in_review_var)
-        hide_bar_in_review_entry.pack(anchor=W)
-
-        fields["No_Review_Buttons"] = hide_bar_in_review_var
-
-
-
-
-
-        # Hide interval
-        hide_interval_in_review_lbl = ttk.Label(
-            User_Settings_frame,
-            text="Hide interval in review",
-            style="Body.TLabel")
-        hide_interval_in_review_lbl.pack(anchor=W)
-
-        hide_interval_in_review_var = IntVar()
-        hide_interval_in_review_entry = ttk.Checkbutton(
-            User_Settings_frame,
-            style="Body.TCheckbutton",
-            variable=hide_interval_in_review_var)
-        hide_interval_in_review_entry.pack(anchor=W)
-
-        fields["No_Interval_In_Review"] = hide_interval_in_review_var
-
-
-        done_btn = ttk.Button(
-            User_Settings_frame,
-            text="DONE !",
-            style="Body.TButton",
-            command= lambda: done(fields)
-        )
-        done_btn.pack(anchor=W)
-
-
-        user_settings_data = Data.get_file_data("user_settings")
-
-        themes_entry_var.set(user_settings_data["Theme"])
-        leechpoint_var.set(str(user_settings_data["Leech_Point"]))
-        learning_steps_var.set(user_settings_data["Learning_Steps"])
-
-
-        suspend_leeches_var.set(user_settings_data["Suspend_Leech"])
-        hide_bar_in_review_var.set(user_settings_data["No_Review_Buttons"])
-        hide_interval_in_review_var.set(user_settings_data["No_Interval_In_Review"])
-
-        learning_steps_entry.config(state="readonly")
-        themes_entry.config(state="readonly")
-
-
-
-    def done(fields):
-
-        def get_values(Entries):
-            values = Entries.copy()
-            for Entry in Entries.keys():
-                    values[Entry] = Entries[Entry].get()          
-            return(values)
-        
-        values = get_values(fields)
-        configure_styles(theme[values["Theme"]])
-        mainwindow.config(bg=theme[values["Theme"]]["Background"])
-        Data.save_whole_dict("user_settings",values)
-
-        mainwindow.option_add("*Toplevel.background", theme[values["Theme"]]["Background"])
-        decksbuttonpressed()
-
-
-
-
-    # window config
-    settings_frame = Toplevel()
-    settings_frame.title("Settings")
-    settings_frame.geometry("240x470")
-
-    draw_elements(settings_frame)
-
+        heatmap_canvas = Canvas(mainwindow,width=(WEEKS+1)*CELL, height=7 * CELL) # create a canvas to draw the heatmap
     
+        for i in range((TODAY - START).days + 1): # iterate through all days in year
+            day = START + datetime.timedelta(days=i) # increment to the next day
+            # column = week number, row = weekday
+            column, row = divmod(i, 7)    # shifts by 1 (week) every 7 * (i/days)
+
+            x1 = column * CELL + 1 # top left corner
+            y1 = row * CELL + 1 # top left corner
+
+            x2 = x1 + SIZE # bottom right corner with gap offset
+            y2 = y1 + SIZE # bottom right corner with gap offset
+
+            # create a rectangle for the day which is coloured according to how many reviews were done
+            heatmap_canvas.create_rectangle(x1,y1,x2,y2, fill=colour_gradient(reveiws_in_day(day)), outline="")
+
+        heatmap_canvas.place(x=100,y=400)
+
+
+    draw_days()
 
 # Draw menu bar at the top of the screen
 
@@ -756,27 +581,32 @@ class Review:
         self.type = card_data["Card_Type"]
 
         self.front = []
+        self.front_types = []
         self.back = []
+        self.back_types = []
         card_fields = Data.get_file_data("card_types")[self.type]
 
         # make two lists of (fields data) 
         for field in card_fields.keys():
-            value = card_data.get(field, "") 
-            if card_fields[field][0] == "Front":
+            location = card_fields[field][0]
+            card_type = card_fields[field][1]
+            value = card_data.get(field, "")
+
+            if location == "Front" or location == "Both": 
                 self.front.append(value)
-            elif card_fields[field][0] == "Back":
+                self.front_types.append(card_type)
+    
+            elif location == "Back" or location == "Both": 
                 self.back.append(value)
-            elif card_fields[field][0] == "Both":
-                self.front.append(value)
-                self.back.append(value)
+                self.back_types.append(card_type)
 
         self.draw_front()
-        
+
+
     def draw_front(self):
         clear_main_frame()
-
         # ----- key binds -----
-                
+        
         # clear previous binds
         
         mainwindow.unbind("<Key-1>")
@@ -792,18 +622,24 @@ class Review:
         #---------- Load elements ----------------
 
 
-        # styling
 
-
-
-        front_field_frame = ttk.Frame(mainwindow, width = 300, height = 100)
+        front_field_frame = ttk.Frame(mainwindow, style="Frame.TFrame")
         front_field_frame.pack_propagate(False)
+        content = ttk.Frame(mainwindow,style="Frame.TFrame")
+        content.pack(expand=True)
 
-        for field in self.front:
-            fld = ttk.Label(front_field_frame, 
-            text=field,style="Body.TLabel", justify="center",wraplength=400)
-            fld.pack(anchor="center",fill="both",expand=True)
-        
+        for i in range(0, len(self.front)):
+
+            if self.front_types[i] == "Image":
+                image = Media.find_media(self.front[i])
+                fld = ttk.Label(content, image=image, justify="center",wraplength=400)
+                fld.image = image # stop image from being garbage collected
+                fld.pack(expand=True)
+
+            elif self.front_types[i] == "Text":
+                fld = ttk.Label(content, text=self.front[i],style="Body.TLabel", justify="center",wraplength=400)
+                fld.pack(expand=True)
+
         if self.HideButtons == 1:
             Flip_btn = ttk.Button(mainwindow,
                     text="Reveal",
@@ -811,8 +647,9 @@ class Review:
                     style="Body.TButton",
                     command=self.draw_back)
             Flip_btn.pack(side="bottom")
+
         
-        front_field_frame.pack(fill=BOTH,expand=True)
+        front_field_frame.pack(fill="both",expand=True)
 
     
     def draw_back(self, event=None):
@@ -832,13 +669,22 @@ class Review:
         #---------- Load elements ----------------
 
         buttons_frame = ttk.Frame(mainwindow, style="Frame.TFrame")
-        back_field_frame = ttk.Frame(mainwindow, width=300, height=100)
-        back_field_frame.pack_propagate(False)
+        back_field_frame = ttk.Frame(mainwindow,style="Frame.TFrame")
+        content = ttk.Frame(back_field_frame, style="Frame.TFrame")
+        content.pack(expand=True)
 
-        for field in self.back:
-            fld = ttk.Label(back_field_frame, 
-            text=field,style="Body.TLabel", justify="center",wraplength=400)
-            fld.pack(anchor="center",fill="both",expand=True)
+        for i in range(0, len(self.back)):
+
+            # check field type, if field type is "media"  run find_media
+            if self.back_types[i] == "Image":
+                image=Media.find_media(self.back[i])
+                fld = ttk.Label(content, image=image, style="Body.TLabel", justify="center",wraplength=400)
+                fld.image = image # stop image from being garbage collected
+                fld.pack(pady=5)
+
+            elif self.back_types[i] == "Text":
+                fld = ttk.Label(content, text=self.back[i],style="Body.TLabel", justify="center",wraplength=400)
+                fld.pack(pady=5)
 
         if self.HideButtons == 1:
 
@@ -850,7 +696,6 @@ class Review:
             pass_btn.pack(side="left", padx=5)
             fail_btn.pack(side="left", pady=5)
 
-
         if self.HideInterval == 0:
             card_schedule_data = Data.get_file_data("schedule")[str(self.card)]
             interval_ = card_schedule_data["Interval"]
@@ -860,7 +705,8 @@ class Review:
                                     style="Body.TLabel")
             current_interval.pack(side="bottom")
 
-
+        back_field_frame.pack(fill="both",expand=True)
+        
 
                                  
         #---------- Draw elements ----------------
