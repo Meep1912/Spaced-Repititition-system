@@ -19,14 +19,12 @@ def Open_stat_view(mainwindow):
         width_ = 600
         root.geometry(str(height_) + "x" + str(width_))
 
-        # a Canvas + Scrollbar scroll a plain Frame placed inside the canvas
+        # A canvas placed inside the root window with a scrollbar attatched
         scroll_canvas = Canvas(root, highlightthickness=0)
         scrollbar = Scrollbar(root, orient="vertical", command=scroll_canvas.yview)
         scroll_canvas.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side="right", fill="y")
         scroll_canvas.pack(side="left", fill="both", expand=True)
-
-        # this keeps the same name, so the rest of your code works unchanged
         stat_view_scrollable = Frame(scroll_canvas)
         frame_id = scroll_canvas.create_window((0, 0), window=stat_view_scrollable, anchor="nw")
 

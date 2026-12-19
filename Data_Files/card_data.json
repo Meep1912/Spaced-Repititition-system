@@ -1,63 +1,8 @@
 {
-    "1795263874654948700": {
-        "Question": "hee",
-        "Answer": "hey",
-        "Sentence": "dw",
-        "Card_Type": "card 1"
-    },
-    "1795267269574078100": {
-        "Text": "e",
-        "Media": "e80a900faccac8f4.png",
-        "Card_Type": "Media Test"
-    },
-    "1796488549905911800": {
-        "Text": "Woah front!",
-        "Media": "e80a900faccac8f4.png",
-        "Card_Type": "Media Test"
-    },
-    "1796489018096084500": {
-        "Text": "Woahh",
-        "Media": "e80a900faccac8f4.png",
-        "Card_Type": "Media Test"
-    },
-    "1796489456522806700": {
-        "Text": "ee",
-        "Media": "cf2cd122ab4a4ad5.png",
-        "Card_Type": "Media Test"
-    },
-    "1796489961069626000": {
-        "Text": "eeee",
-        "Media": "cf2cd122ab4a4ad5.png",
-        "Card_Type": "Media Test"
-    },
-    "1797605056708789000": {
-        "Question": "ee",
-        "Answer": "eee",
-        "Sentence": "eeee",
-        "Card_Type": "card 1"
-    },
-    "1797605059214743700": {
-        "Question": "wdqfe",
-        "Answer": "wef",
-        "Sentence": "wwfq",
-        "Card_Type": "card 1"
-    },
-    "1797605061043972200": {
-        "Question": "qwfeg",
-        "Answer": "wqfeg",
-        "Sentence": "wqfe",
-        "Card_Type": "card 1"
-    },
-    "1797605063234124300": {
-        "Question": "wqfegreh",
-        "Answer": "wqfegwrheqwegw",
-        "Sentence": "rh",
-        "Card_Type": "card 1"
-    },
-    "1797605065738624900": {
-        "Question": "qwerhew",
-        "Answer": "reh",
-        "Sentence": "wfegr",
-        "Card_Type": "card 1"
+    "1797699579374117300": {
+        "Question": "Hello",
+        "Answer": "ciao",
+        "Image": "cf2cd122ab4a4ad5.png",
+        "Card_Type": "Basic"
     }
 }

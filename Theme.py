@@ -20,6 +20,7 @@ theme = {
 
         # Font
         "Font": ("Arial", 10),
+        "Title_Font": ("Arial", 18),
 
         # Frame background
         "FrameBackground": "#FFFFFF",
@@ -48,6 +49,7 @@ theme = {
     
         # Font
         "Font": ("Arial", 10),
+        "Title_Font": ("Arial", 18),
     
         # Frame background
         "FrameBackground": "#2E3440",
@@ -71,6 +73,7 @@ theme = {
         "Pressed": "#6272A4",
     
         "Font": ("Arial", 10),
+        "Title_Font": ("Arial", 18),
     
         "FrameBackground": "#282A36",
     
@@ -92,6 +95,7 @@ theme = {
         "Pressed": "#333333",
     
         "Font": ("Arial", 10),
+        "Title_Font": ("Arial", 18),
     
         "FrameBackground": "#000000",
     
@@ -113,6 +117,7 @@ theme = {
         "Pressed": "#C7D79F",
     
         "Font": ("Arial", 10),
+        "Title_Font": ("Arial", 18),
     
         "FrameBackground": "#F8F7EE",
     
@@ -134,6 +139,7 @@ theme = {
         "Pressed": "#B1CEE3",
     
         "Font": ("Arial", 10),
+        "Title_Font": ("Arial", 18),
     
         "FrameBackground": "#EAF3FA",
     
@@ -155,6 +161,7 @@ theme = {
         "Pressed": "#BFD7EA",
     
         "Font": ("Arial", 10),
+        "Title_Font": ("Arial", 18),
     
         "FrameBackground": "#FDF6E3",
     
@@ -176,6 +183,7 @@ theme = {
         "Pressed": "#2C2C2C",
     
         "Font": ("Arial", 10),
+        "Title_Font": ("Arial", 18),
     
         "FrameBackground": "#111111",
     
@@ -197,6 +205,7 @@ theme = {
         "Pressed": "#D9E7F6",
     
         "Font": ("Arial", 10),
+        "Title_Font": ("Arial", 18),
 
     
         "FrameBackground": "#FFFFFF",

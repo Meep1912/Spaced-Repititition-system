@@ -4,43 +4,54 @@ from tkinter import messagebox, simpledialog
 from tkinter import ttk
 
 def Card_Types_View(mainwindow):
+    global front_entry, back_entry
+
+    # window config
     window = Toplevel(mainwindow)
     window.title("Card Types")
-    window.geometry("700x420")
+    window.geometry("700x460")
 
+    # styling
     style = ttk.Style()
     bg = style.lookup("Body.TEntry", "fieldbackground")
     fg = style.lookup("Body.TEntry", "foreground")
 
-    global front_entry, back_entry
+    
 
-    # ---------------- misc ----------------
+    # ---------------- helper functions ---------------
 
     def cards_using(card_type):
-        return [cid for cid, c in Data.get_file_data("card_data").items()
-                if c.get("Card_Type") == card_type]
+        card_data = Data.get_file_data("card_data")
+        for card in card_data.keys(): # Iterate through all cards
+            if card_data[card["Card_Type"]] == card_type: # if card has card_type
+                return card # return that cards ID
 
     def selected_type():
-        sel = types_tree.selection()
-        if not sel:
-            return None
-        return types_tree.item(sel[0], "values")[0]
+        sel = types_tree.selection() # get what value in the treeview is selected
+        if not sel: # if it isnt selected
+            return None # end
+        return types_tree.item(sel[0], "values")[0] # else return selected value
 
     def refresh_types():
-        types_tree.delete(*types_tree.get_children())
-        for name in Data.get_file_data("card_types"):
-            types_tree.insert("", "end", values=(name,))
+        types_tree.delete(*types_tree.get_children()) # remove all current data being displayed
+        for name in Data.get_file_data("card_types"): # iterate through cardtypes in file
+            types_tree.insert("", "end", values=(name,)) # insert item
 
     def clear_panel():
-        for child in panel.winfo_children():
-            child.destroy()
+        for child in panel.winfo_children(): # for every widget in panel
+            child.destroy() # remove
 
     # ---------------- left side ----------------
     left = ttk.Frame(window, style="Frame.TFrame")
     left.pack(side="left", anchor="n", padx=5, pady=5)
 
-    types_tree = ttk.Treeview(left, selectmode="browse", style="Body.Treeview",
-                              columns=("name",), show="headings")
+    # tree (table of values showing existing card_types)
+    types_tree = ttk.Treeview(left, 
+                              selectmode="browse", 
+                              style="Body.Treeview",
+                              columns=("name",), 
+                              show="headings")
+    
     types_tree.column("name", width=150)
     types_tree.heading("name", text="Card type")
     types_tree.pack()
@@ -48,41 +59,43 @@ def Card_Types_View(mainwindow):
     # add functions
 
     def flash(btn, text, original):
-        btn.config(text=text)
-        window.after(800, lambda: btn.config(text=original))
+        btn.config(text=text) # set text of widget (button)
+        window.after(800, lambda: btn.config(text=original)) # reset after 800 ms
 
     def add_type():
-        new_type_string = new_type_entry.get().strip()
-        if new_type_string == "":
-            flash(add_type_btn, "Empty", "Add")
-            return
-        if new_type_string in Data.get_file_data("card_types"):
-            flash(add_type_btn, "Exists", "Add")
-            return
-        Data.save_to_file("card_types", {new_type_string: {}})
-        new_type_entry.delete(0, "end")
-        refresh_types()
+        new_type_string = new_type_entry.get().strip() # get entry data and remove invalid chars
+        if new_type_string == "": # if the string is now empty
+            flash(add_type_btn, "Empty", "Add") # tell the user the box is empty
+            return # break
+        if new_type_string in Data.get_file_data("card_types"): # if the entered card_type exists
+            flash(add_type_btn, "Exists", "Add") # tell the user the card exists
+            return # break
+        Data.save_to_file("card_types", {new_type_string: {}}) # if good input write new card type to file with empty contents
+        new_type_entry.delete(0, "end") # clear value user entered into entry
+        refresh_types() # reload card_types table for new value
 
     
     # add entry and button
     add_row = ttk.Frame(left, style="Frame.TFrame") # frame to hold add buttons
-     
     new_type_entry = ttk.Entry(add_row, style="Body.TEntry", width=14) # input for new name
+
     # button to confirm add
     add_type_btn = ttk.Button(add_row, text="Add", style="Body.TButton",command= lambda: add_type())
-
     add_row.pack(pady=(8, 2), fill="x")
     new_type_entry.pack(side="left", padx=2)
     add_type_btn.pack(side="left", padx=2)
 
     # rename / remove functions
     def rename_type():
-
-        old = selected_type()
-
-        if old is None:
-            return
-        new = simpledialog.askstring("Rename card type", "New name:",
+        old = selected_type() # get selected card_type
+        built_in_types = ["Basic", "Basic-&-Reversed","Entry","One-Sided"] # list of base card_types
+        if old in built_in_types: # if selected card_type is in base card_types
+            messagebox.showerror("Cannot remove", "built in type", parent=window) # give an error
+            return # break
+        if old is None: # if selected value doesnt exist
+            return # break
+        # raise dialog window asking for new name
+        new = simpledialog.askstring("Rename card type", "New name:", 
                                      initialvalue=old, parent=window)
         if new is None: # if field is empty
             return     # cancel
@@ -122,7 +135,12 @@ def Card_Types_View(mainwindow):
         refresh_types()
 
     def remove_type():
+        built_in_types = ["Basic", "Basic-&-Reversed","Entry","One-Sided"]
         name = selected_type()
+        if name in built_in_types:
+            messagebox.showerror("Cannot remove", "built in type", parent=window)
+            return
+        
         if name is None:
             return
         in_use = cards_using(name)
@@ -141,7 +159,6 @@ def Card_Types_View(mainwindow):
         refresh_types()
 
     btn_row = ttk.Frame(left, style="Frame.TFrame")
-
     btn_row.pack(pady=5)
 
     # rename / remove buttons
@@ -225,6 +242,7 @@ def Card_Types_View(mainwindow):
                 return
             Data.save_to_file("card_types",
                               {card_type_selected: {**existing, name: ["Front", media_type]}})
+            
             fields_tree.insert("", "end", values=(name, media_type))
             front_entry.insert("end", ("\n" if front_entry.get("1.0", "end-1c") else "") + name)
             new_name.delete(0, "end")
@@ -233,32 +251,46 @@ def Card_Types_View(mainwindow):
         # SAVE BUTTON
         def save_field_configuration(btn):
 
+            # list of fields in front, and back 
             fnt_entry_data = front_entry.get("1.0",END).split("\n")
             bck_entry_data = back_entry.get("1.0",END).split("\n")
+            current_card_layout = Data.get_file_data("card_types")[card_type_selected]
+            new_field_layout = {}
+            # list of fields which are pressent in both
+            both_fields = list(set(fnt_entry_data).intersection(bck_entry_data))
 
-            the_card_types_fields = Data.get_file_data("card_types")[card_type_selected]
+            built_in_types = ["Basic", "Basic-&-Reversed","Entry","One-Sided"]
+            if card_type_selected in built_in_types:
+                messagebox.showerror("Cannot Append", "built in type", parent=window)
+                return
 
-            new_card_type_field_layout = {}
 
+    
+            # front
             for field in fnt_entry_data:
-                if field in the_card_types_fields:
-                    new_data = {field: ["Front", the_card_types_fields[field][1]]}
-                    new_card_type_field_layout.update(new_data)
-
+                if field in current_card_layout:
+                    if field in both_fields:
+                        new_data = {field: ["Both", current_card_layout[field][1]]}
+                        new_field_layout.update(new_data)
+                    else:
+                        new_data = {field: ["Front", current_card_layout[field][1]]}
+                        new_field_layout.update(new_data)
+            # back
             for field in bck_entry_data:
-                if field in the_card_types_fields:
-                    new_data = {field: ["Back", the_card_types_fields[field][1]]}
-                    new_card_type_field_layout.update(new_data)
+                if field in current_card_layout:
+                    new_data = {field: ["Back", current_card_layout[field][1]]}
+                    new_field_layout.update(new_data)
 
+            # both
+            for field in both_fields:
+                if field in current_card_layout:
+                    new_data = {field: ["Both", current_card_layout[field][1]]}
+                    new_field_layout.update(new_data)
 
             # replace card type in file with new_card_type_field_layout
-
             Data.delete_in_file("card_types", card_type_selected)
-
             # write cashe into file
-
-            Data.save_to_file("card_types", {card_type_selected: new_card_type_field_layout})
-
+            Data.save_to_file("card_types", {card_type_selected: new_field_layout})
 
         return front_entry, back_entry
 

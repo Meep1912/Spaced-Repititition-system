@@ -1,5 +1,19 @@
 {
-    "card 1": {
+    "Basic": {
+        "Question": [
+            "Both",
+            "Text"
+        ],
+        "Answer": [
+            "Back",
+            "Text"
+        ],
+        "Image": [
+            "Back",
+            "Image"
+        ]
+    },
+    "Basic-&-Reversed": {
         "Question": [
             "Front",
             "Text"
@@ -8,19 +22,18 @@
             "Back",
             "Text"
         ],
-        "Sentence": [
-            "Back",
-            "Text"
-        ]
-    },
-    "Media Test": {
-        "Text": [
-            "Front",
-            "Text"
-        ],
-        "Media": [
+        "Image": [
             "Back",
             "Image"
-        ]
+        ]},
+        
+    "Entry": {
+        "Question": ["Both","Text"],
+        "Entry_box": ["Front","Entry"],
+        "Answer": ["Back","Text"],
+        "Image": ["Back","Image"]},
+
+    "One-Sided": {
+        "Statement": ["Back","Text"],
+        "Image": ["Back","Image"]}
     }
-}

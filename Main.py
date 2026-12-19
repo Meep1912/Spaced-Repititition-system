@@ -288,16 +288,18 @@ def Add_Deck_View():
     
 
     draw_elements(Add_Deck_view)
+
+
 def Help_View(selected_theme):
     
     # main window settings 
     Help_view_frame = Toplevel()
     Help_view_frame.title("Help")
     Help_view_frame.geometry("500x400")
+
     def Draw_Elements(selected_theme):
 
-    
-
+        # main text box which covers the whole frame
         text = Text(Help_view_frame,
                      wrap="word",
                      width=50,
@@ -307,34 +309,34 @@ def Help_View(selected_theme):
                      foreground= selected_theme["WidgetForeground"],
                      font=selected_theme["Font"],
                      insertbackground=selected_theme["Foreground"])
-
         text.pack()
 
+        # scroll bar attatched to the text widget
         scroll = Scrollbar(Help_view_frame, command=text.yview)
         text.config(yscrollcommand=scroll.set)
         scroll.pack(side="right",fill="y")
         text.pack(side="left",fill="both",expand=True)
 
-        
-
+        # styling for hyperlinks for table of contents
         text.tag_config("link",
-
                         # styling
                         foreground=selected_theme["Selection"],
                         underline=True,
-                        font=(selected_theme["Font"]))
+                        font=(selected_theme["Font"])) 
         
+        # styling for headings/titles 
         text.tag_config("heading",
-
                         # styling
-                        font=selected_theme["Font"])
+                        font=selected_theme["Title_Font"])
         
         sections = {
-            "intro": ("Introduction", "S.R.S stands for Spaced Repitition System this software aims to help you forget less, how does it do that? It tries to predict when you are about to forget something and then reminds you at that estimated time."),
-            "setup": ("Fundementals", "\nCreating Decks:\n\n""press Decks > add deck, then a window with an entry box should appear, Type what you would like to name your deck then press: Add Deck"
-            "\n\nCreating Cards:\n\n""Now that you have a deck you can start to fill it with cards: press Add > Add Card, then a window with multiple entry boxes should appear,choose a type, a deck and then fill the front and back fields"),
-            "usage": ("Usage","hello world")}
-
+            "intro": ("Introduction", "S.R.S stands for Spaced Repetition System this software aims to help you forget less, how does it do that? It tries to predict when you are about to forget something and then reminds you at that estimated time."),
+            "deck_making":("Creating your First Deck", "On the menu bar at the top of the screen, press the [Decks] button and then [Add Dec]. A window should appear containing a single entry box and a confirmation button. Fill the entry name with what you would like the deck to be called e.g. [Deck 1] and press the confirmation button. if the name is valid the window should close and a new deck should be added."),
+            "card_making":("Creating your First Card", "Now that you have a deck you can start to fill it with cards,on the same menu bar  press [Add] > [Add Card] which should open a window with multiple entry boxes. The first two will be card type and deck. for now choose basic card type and the deck you just created. Below these should be text fields which you can fill in what ever you would on a physical flashcard. e.g. front: 1+1=?, back: 2. Then click the add card button at the bottom. tip: a good flashcard should be atomic i.e. one single concept or idea."),
+            "reviewing":("Navigating to Review Cards","In order to test yourself on the card/s you just created close the add card window and return to the main one. Here you should see your named deck with an options button beside it. Pressing the deck will display an overview of that deck including how many new cards there are set to review and how many old cards need to be reviewed. If you would like to start studying (who ever wants to?) press [REVIEW!!], Its hard to miss. This should bring you into a study session for that particular deck."),
+            "additional_reviewing_information":("Tips for Reviewing Cards", "when on the review screen you will see the front of a card. Look at the card. Try to recall what is written on the back/answer to the card. Flip the card over by either pressing space/enter (return) or by pressing [reveal] at the bottom of the screen. With the answer. Ask yourself did this match what you said before you flipped it? if no fail it (press 0 or press [fail]). If yes pass it (press 1 or [pass]). Hint: being honest in reviews saves you time later on. Also there is a big difference between recognition and recalling something. If you remember a card only when its flipped, you didn't remember it. extra: if you can halfway remember a card, fail it, so to summarise:\n\n1.) Try to recall the back of a card \n\n2.) Flip the card\n\n3.) Does the card match what I thought?\n\n4.) If no > fail, if yes > pass\n\n5.) Repeat until no more cards"),
+            }
+        
         def jump(mark):
             text.see(mark)
             text.yview(mark)
@@ -351,16 +353,19 @@ def Help_View(selected_theme):
 
         text.insert("end", "\n")
 
-        # sections
+        # main text
         for mark, (title, body) in sections.items():
             text.mark_set(mark, "end-1c")
             text.mark_gravity(mark, "left")
             text.insert("end", title + "\n", "heading")
             text.insert("end", body + "\n\n")
-
+            
+        # disable writing
         text.config(state="disabled")
 
     Draw_Elements(selected_theme)    
+
+
 
 def User_Settings_View():
 

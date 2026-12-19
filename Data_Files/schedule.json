@@ -1,101 +1,11 @@
 {
-    "1795263874654948700": {
-        "Due": "2026-12-20",
-        "Interval": 2,
-        "Ease": 1.899999999999999,
-        "Repeats": 1,
-        "Lapses": 4,
+    "1797699579374117300": {
+        "Due": "0",
+        "Interval": 1,
+        "Ease": 2.5,
+        "Repeats": 0,
+        "Lapses": 0,
         "Leech": false,
         "Suspended": false
-    },
-    "1795267269574078100": {
-        "Due": "2026-12-20",
-        "Interval": 2,
-        "Ease": 1.7999999999999998,
-        "Repeats": 1,
-        "Lapses": 4,
-        "Leech": false,
-        "Suspended": false
-    },
-    "1796488549905911800": {
-        "Due": "2026-12-05",
-        "Interval": 0,
-        "Ease": 1.3,
-        "Repeats": 0,
-        "Lapses": 8,
-        "Leech": true,
-        "Suspended": true
-    },
-    "1796489018096084500": {
-        "Due": "2026-12-05",
-        "Interval": 0,
-        "Ease": 1.3,
-        "Repeats": 0,
-        "Lapses": 8,
-        "Leech": true,
-        "Suspended": true
-    },
-    "1796489456522806700": {
-        "Due": "2026-12-05",
-        "Interval": 0,
-        "Ease": 1.3,
-        "Repeats": 0,
-        "Lapses": 8,
-        "Leech": true,
-        "Suspended": true
-    },
-    "1796489961069626000": {
-        "Due": "2026-12-19",
-        "Interval": 3,
-        "Ease": 1.5999999999999999,
-        "Repeats": 2,
-        "Lapses": 5,
-        "Leech": false,
-        "Suspended": false
-    },
-    "1797605056708789000": {
-        "Due": "2026-12-18",
-        "Interval": 0,
-        "Ease": 1.3,
-        "Repeats": 0,
-        "Lapses": 8,
-        "Leech": true,
-        "Suspended": true
-    },
-    "1797605059214743700": {
-        "Due": "2026-12-18",
-        "Interval": 0,
-        "Ease": 1.3,
-        "Repeats": 0,
-        "Lapses": 8,
-        "Leech": true,
-        "Suspended": true
-    },
-    "1797605061043972200": {
-        "Due": "2026-12-18",
-        "Interval": 0,
-        "Ease": 1.3,
-        "Repeats": 0,
-        "Lapses": 8,
-        "Leech": true,
-        "Suspended": true
-    },
-    "1797605063234124300": {
-        "Due": "2026-12-18",
-        "Interval": 0,
-        "Ease": 1.3,
-        "Repeats": 0,
-        "Lapses": 8,
-        "Leech": true,
-        "Suspended": true
-    },
-    "1797605065738624900": {
-        "Due": "2026-12-18",
-        "Interval": 0,
-        "Ease": 1.3,
-        "Repeats": 0,
-        "Lapses": 8,
-        "Leech": true,
-        "Suspended": true
     }
 }
