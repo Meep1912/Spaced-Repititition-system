@@ -362,6 +362,183 @@ def Help_View(selected_theme):
 
     Draw_Elements(selected_theme)    
 
+def User_Settings_View():
+
+    def draw_elements(User_Settings_frame):
+
+        fields = {} # dictionary to hold variables for getting entry values
+
+        # Get Themes
+        available_themes = []    
+        for value in theme.keys(): # loop through keys in themes dictionary 
+            available_themes.append(value) # add key to list
+
+        # Label for themes
+        themes_lbl = ttk.Label(User_Settings_frame,
+            text="Themes",
+            style="Body.TLabel")
+        themes_lbl.pack(anchor=W)
+
+        themes_entry_var = StringVar() # mirrors current string value selected in combobox
+
+        # drop down select box 
+        themes_entry = ttk.Combobox(User_Settings_frame,
+            values=available_themes, # use theme list for combobox options
+            style="Body.TCombobox", 
+            state="readonly", # user cannot type in box
+            textvariable=themes_entry_var # the text shown on the combobox is copied to this variable
+            ) 
+
+        
+        themes_entry.pack(anchor=W)
+
+        fields["Theme"] = themes_entry_var # add variable to dictionary so easy to read
+
+        # Leech point label
+        leechpoint_lbl = ttk.Label(
+            User_Settings_frame,
+            text="Leech Point",
+            style="Body.TLabel")
+        leechpoint_lbl.pack(anchor=W)
+
+        # Leech point spinbox
+        leechpoint_var = IntVar()  # mirrors current integer value selected in combobox
+        leechpoint_entry = ttk.Spinbox(
+            User_Settings_frame,
+            from_=0, # min
+            to=9999, # max
+            style="Body.TSpinbox",
+            state="readonly", # user cannot type in box
+            textvariable=leechpoint_var # integer selected is copied to this variable
+            )
+        leechpoint_entry.pack(anchor=W)
+
+        fields["Leech_Point"] = leechpoint_var # add variable to dictionary so easy to read
+
+
+
+        # Suspend leeches label
+        suspend_leeches_lbl = ttk.Label(
+            User_Settings_frame,
+            text="Suspend cards when they pass leechpoint",
+            style="Body.TLabel")
+        suspend_leeches_lbl.pack(anchor=W)
+
+        # suspend leeches checkbutton
+        suspend_leeches_var = IntVar() # mirrors current state of combobox
+        suspend_leeches_entry = ttk.Checkbutton(User_Settings_frame,
+            style="Body.TCheckbutton",
+            variable=suspend_leeches_var # state of widget is copied to this variable
+            )
+        suspend_leeches_entry.pack(anchor=W)
+
+        fields["Suspend_Leech"] = suspend_leeches_var # add variable to dictionary so easy to read
+
+        # learning steps label
+        learning_steps_lbl = ttk.Label(User_Settings_frame,
+            text="Learning Steps",
+            style="Body.TLabel",
+            )
+        learning_steps_lbl.pack(anchor=W)
+
+        # learning steps combobox
+
+        # Learning steps options
+        available_learning_steps = ["1,3","1,2", "2,3", "1,2,4", "1,2,3"]
+
+        learning_steps_var = StringVar() # mirrors current string value selected in combobox
+        learning_steps_entry = ttk.Combobox(
+            User_Settings_frame,
+            values=available_learning_steps, # options are set to the list
+            style="Body.TCombobox",
+            state="readonly", # user cannot type in box
+            textvariable=learning_steps_var # variable connected to widget 
+            )
+        learning_steps_entry.pack(anchor=W)
+
+        fields["Learning_Steps"] = learning_steps_var # add variable to dictionary so easy to read
+
+        # Hide rate buttons label
+        hide_bar_in_review_lbl = ttk.Label(User_Settings_frame,
+            text="Hide Buttons in review (use keybinds instead)",
+            style="Body.TLabel")
+        hide_bar_in_review_lbl.pack(anchor=W)
+
+        # Tickbox for hiding rate buttons in review
+        hide_bar_in_review_var = IntVar() # mirrors current state of combobox
+        hide_bar_in_review_entry = ttk.Checkbutton(User_Settings_frame,
+            style="Body.TCheckbutton",
+            variable=hide_bar_in_review_var # connect variable to widget
+            )
+        hide_bar_in_review_entry.pack(anchor=W)
+
+        fields["No_Review_Buttons"] = hide_bar_in_review_var # add var to dictionary for easy read
+
+
+
+
+        # Hide interval
+        hide_interval_in_review_lbl = ttk.Label(User_Settings_frame,
+            text="Hide interval in review",
+            style="Body.TLabel")
+        hide_interval_in_review_lbl.pack(anchor=W)
+
+        hide_interval_in_review_var = IntVar() # mirrors current state of combobox
+        hide_interval_in_review_entry = ttk.Checkbutton(User_Settings_frame,
+            style="Body.TCheckbutton",
+            variable=hide_interval_in_review_var # connect variable to widget
+            )
+        hide_interval_in_review_entry.pack(anchor=W)
+
+        fields["No_Interval_In_Review"] = hide_interval_in_review_var # add var to dictionary for easy read
+
+        # Done button which writes data to file
+        done_btn = ttk.Button(
+            User_Settings_frame,
+            text="DONE !",
+            style="Body.TButton",
+            command= lambda: done(fields)
+        )
+        done_btn.pack(anchor=W)
+
+        # get current user data
+        user_settings_data = Data.get_file_data("user_settings")
+
+        # loads widgets with current settings data
+        themes_entry_var.set(user_settings_data["Theme"])
+        leechpoint_var.set(user_settings_data["Leech_Point"])
+        learning_steps_var.set(user_settings_data["Learning_Steps"])
+        suspend_leeches_var.set(user_settings_data["Suspend_Leech"])
+        hide_bar_in_review_var.set(user_settings_data["No_Review_Buttons"])
+        hide_interval_in_review_var.set(user_settings_data["No_Interval_In_Review"])
+
+
+    def done(fields):
+
+        def get_values(Entries):
+            # get actual values from dictionary of reference variables 
+            values = Entries.copy() # copy the dictionary 
+            for Entry in Entries.keys(): # iterate through the keys
+                    values[Entry] = Entries[Entry].get()  # get data
+            return(values) # return data
+        
+        values = get_values(fields) # extract data from entries
+        theme_ = theme[values["Theme"]]
+        configure_styles(theme_) # set theme to selected theme
+        mainwindow.config(bg=theme_["Background"]) # set main window to use selected theme
+        Data.save_whole_dict("user_settings",values) # save the new data
+
+        mainwindow.option_add("*Toplevel.background", theme_["Background"]) # subwindows of main use theme
+        decksbuttonpressed() # reload main window elements
+
+
+
+    # window config
+    settings_frame = Toplevel()
+    settings_frame.title("Settings")
+    settings_frame.geometry("240x470")
+
+    draw_elements(settings_frame)
 
 
 def heatmap():
