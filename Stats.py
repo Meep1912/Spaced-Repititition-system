@@ -156,7 +156,10 @@ def Open_stat_view(mainwindow):
                                     relearning +=1
                                 # check relearning stat
 
-                        learning_steps = [1,3]
+                        learning_steps_data = Data.get_file_data("user_settings")["Learning_Steps"].split(",")
+                        learning_steps = []
+                        for step in learning_steps_data:
+                             learning_steps.append(int(step))
 
                         if interval in learning_steps:
                             if isnew:

@@ -106,23 +106,24 @@ def Card_Types_View(mainwindow):
             messagebox.showerror("Rename", (new+"already exists."), parent=window)
             return
 
-        card_types = Data.get_file_data("card_types")
-        renamed = {}
-        for key, value in card_types.items():
-            if key == old:
-                renamed[new] = value
+        card_types = Data.get_file_data("card_types") # get card_type data
+        renamed = {} # empty dict for new card type data
+        for key, value in card_types.items(): # iterate through card types
+            if key == old: # if card type is the one being renamed
+                renamed[new] = value # rename key
             else:
-                renamed[key] = value
-        Data.save_whole_dict("card_types", renamed)
+                renamed[key] = value # key is the same
 
-        users = cards_using(old)
+        Data.save_whole_dict("card_types", renamed) # write the dict to file
 
-        if users:
-            all_cards = Data.get_file_data("card_data")
+        users = cards_using(old) # get ids of cards using card type
+
+        if users: # if there are cards using the card type
+            all_cards = Data.get_file_data("card_data") 
 
             updated_cards = {}
-            for card_id, card in all_cards.items():
-                if card_id in users:
+            for card_id, card in all_cards.items(): # iterate through all cards
+                if card_id in users: # if card uses card type
                     new_card = dict(card)         
                     new_card["Card_Type"] = new
                     updated_cards[card_id] = new_card

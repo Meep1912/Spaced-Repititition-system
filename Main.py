@@ -731,58 +731,57 @@ def draw_deck_overveiw(deck):
 
 class Review:
     def __init__(self,queue,deck):
-        self.queue = queue
-        self.index = 0
-        self.deck = deck
-        data = Data.get_file_data("user_settings")
-        self.HideButtons = data["No_Review_Buttons"]
-        self.HideInterval= data["No_Interval_In_Review"]
+        self.queue = queue # queue of cards
+        self.index = 0 # pointer of current location in queue
+        self.deck = deck # deck reviewing 
+        data = Data.get_file_data("user_settings") # get user settings
+        self.HideButtons = data["No_Review_Buttons"] # is no review buttons toggled?
+        self.HideInterval= data["No_Interval_In_Review"] # is no interval toggled?
 
     
     def card(self):
-        return self.queue[self.index]
-    card = property(card)
+        # get current cardID in queue
+        return self.queue[self.index] 
+    card = property(card) # get value
 
     def show_card(self):
-
-        # unbind
+        # unbind show card keys
         mainwindow.unbind("<Return>")
         mainwindow.unbind("<space>")
 
         brand_new_cards,cards_to_review, queue_of_cards = what_cards_need_to_be_reviewed(self.deck)
-        if self.index >= len(self.queue):
-            if len(queue_of_cards) == 0:
-                self.finish()
-                return
-            else:
-                self.queue = queue_of_cards
-                self.index = 0
+        if self.index >= len(self.queue): # if at end of queue
+            if len(queue_of_cards) == 0: # if no more cards due today
+                self.finish() # show finish screen
+                return # end
+            else: # otherwise
+                self.queue = queue_of_cards # create new queue
+                self.index = 0 # reset pointer
 
-        card_data = Data.get_file_data("card_data")[str(self.card)]
+        card_data = Data.get_file_data("card_data")[str(self.card)] # get data for current queue item (card)
 
-        self.type = card_data["Card_Type"]
+        self.type = card_data["Card_Type"] # get type
 
-        self.front = []
-        self.front_types = []
-        self.back = []
-        self.back_types = []
-        card_fields = Data.get_file_data("card_types")[self.type]
+        self.front = [] # list of front fields
+        self.front_types = [] # list of front types (image/text)
+        self.back = [] # list of back fields
+        self.back_types = [] # list of back types (image/text)
+        card_fields = Data.get_file_data("card_types")[self.type] # get the cards fields
 
         # make two lists of (fields data) 
-        for field in card_fields.keys():
-            location = card_fields[field][0]
-            card_type = card_fields[field][1]
-            value = card_data.get(field, "")
-
-            if location == "Front" or location == "Both": 
-                self.front.append(value)
-                self.front_types.append(card_type)
+        for field in card_fields.keys():# iterate through the cards fields
+            location = card_fields[field][0] # is the card at front/back/both
+            card_type = card_fields[field][1] # what media type is the card 
+            value = card_data.get(field, "") # get the value the card has at that field
+            if location == "Front" or location == "Both": # if the field is on the front or both sides
+                self.front.append(value) # add the value held at that field to a list
+                self.front_types.append(card_type) # add the type 
     
             elif location == "Back" or location == "Both": 
-                self.back.append(value)
+                self.back.append(value) 
                 self.back_types.append(card_type)
 
-        self.draw_front()
+        self.draw_front() # draw the front of the card
 
 
     def draw_front(self):
@@ -800,38 +799,37 @@ class Review:
         mainwindow.bind("<space>",  lambda event: self.draw_back())
 
 
-        self.start = time.time()
+        self.start = time.time() # start a timer
+
         #---------- Load elements ----------------
 
 
+        content = ttk.Frame(mainwindow,style="Frame.TFrame") # frame to hold fields
+        content.pack(expand=True) # pack the frame and let it cover as much as it can
 
-        front_field_frame = ttk.Frame(mainwindow, style="Frame.TFrame")
-        front_field_frame.pack_propagate(False)
-        content = ttk.Frame(mainwindow,style="Frame.TFrame")
-        content.pack(expand=True)
-
-        for i in range(0, len(self.front)):
-
-            if self.front_types[i] == "Image":
-                image = Media.find_media(self.front[i])
-                fld = ttk.Label(content, image=image, justify="center",wraplength=400)
+        for i in range(0, len(self.front)): # iterate through data on the front of the card
+            if self.front_types[i] == "Image": # if its an image type
+                image = Media.find_media(self.front[i]) # find the image from the name
+                fld = ttk.Label(content, image=image, justify="center",wraplength=400)# create a label with the image
                 fld.image = image # stop image from being garbage collected
                 fld.pack(expand=True)
 
-            elif self.front_types[i] == "Text":
+            elif self.front_types[i] == "Text": # if its text
+                # create a label displaying value
                 fld = ttk.Label(content, text=self.front[i],style="Body.TLabel", justify="center",wraplength=400)
                 fld.pack(expand=True)
 
-        if self.HideButtons == 1:
+        if self.HideButtons == 1: # if hide buttons is disabled
+
             Flip_btn = ttk.Button(mainwindow,
                     text="Reveal",
                     padding=(3,5),
                     style="Body.TButton",
                     command=self.draw_back)
+            
             Flip_btn.pack(side="bottom")
 
-        
-        front_field_frame.pack(fill="both",expand=True)
+
 
     
     def draw_back(self, event=None):
@@ -868,7 +866,7 @@ class Review:
                 fld = ttk.Label(content, text=self.back[i],style="Body.TLabel", justify="center",wraplength=400)
                 fld.pack(pady=5)
 
-        if self.HideButtons == 1:
+        if self.HideButtons == 1: # if hide buttons is disabled
 
             pass_btn = ttk.Button(buttons_frame,
                 text="Pass", style="Body.TButton", command=lambda: self.rate(1))
@@ -878,7 +876,7 @@ class Review:
             pass_btn.pack(side="left", padx=5)
             fail_btn.pack(side="left", pady=5)
 
-        if self.HideInterval == 0:
+        if self.HideInterval == 0: # if hide interval is enabled
             card_schedule_data = Data.get_file_data("schedule")[str(self.card)]
             interval_ = card_schedule_data["Interval"]
 

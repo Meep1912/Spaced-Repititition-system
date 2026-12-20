@@ -4,5 +4,17 @@
         "Answer": "ciao",
         "Image": "cf2cd122ab4a4ad5.png",
         "Card_Type": "Basic"
+    },
+    "1797779480226033000": {
+        "Question": "What is integral of x^2",
+        "Answer": "(x^3) / 3",
+        "Image": "1bd49969e23d814b.png",
+        "Card_Type": "Basic"
+    },
+    "1797779632998230800": {
+        "Question": "how many values can an unsigned 8 bit binary value\n hold",
+        "Answer": "2^8 = 256",
+        "Image": "cf2cd122ab4a4ad5.png",
+        "Card_Type": "Basic"
     }
 }
