@@ -132,30 +132,31 @@ def Card_Types_View(mainwindow):
 
             Data.save_whole_dict("card_data", updated_cards)
 
-        clear_panel()
-        refresh_types()
+        clear_panel() # delete all card types being shown
+        refresh_types() # redraw from file
 
     def remove_type():
         built_in_types = ["Basic", "Basic-&-Reversed","Entry","One-Sided"]
-        name = selected_type()
-        if name in built_in_types:
+        name = selected_type() # get what card type the user selected
+        if name in built_in_types: # check if user is trying to remove built-in type
             messagebox.showerror("Cannot remove", "built in type", parent=window)
-            return
-        
-        if name is None:
-            return
-        in_use = cards_using(name)
-        if in_use:
+            return # end
+        if name is None: # if empty
+            return # end
+        in_use = cards_using(name) # show cards using card_type
+        if in_use: # if cards are using card type
             messagebox.showerror(
                 "Can't remove",
                 f'{len(in_use)} card(s) use "{name}". Delete or change them first.',
                 parent=window)
-            return
-        if not messagebox.askokcancel("Remove card type",
+            return # end
+        
+        if not in_use: # if no cards are using card type
+            messagebox.askokcancel("Remove card type", 
                                       f'Remove "{name}" and its fields?',
-                                      icon="warning", parent=window):
+                                      icon="warning", parent=window)
             return
-        Data.delete_in_file("card_types", name)
+        Data.delete_in_file("card_types", name)  # remove the key and the data it holds
         clear_panel()
         refresh_types()
 
@@ -177,79 +178,91 @@ def Card_Types_View(mainwindow):
 
 
     def show_fields():
-        clear_panel()
-        card_type_fields = Data.get_file_data("card_types")[card_type_selected]
-        ttk.Label(panel, text="Fields of " + card_type_selected, style="Heading.TLabel").pack()
-        fields_tree = ttk.Treeview(panel, selectmode="browse", style="Body.Treeview",
+        # create a panel for fields in card type
+        clear_panel() # clear table
+        card_type_fields = Data.get_file_data("card_types")[card_type_selected] # get fields of selected card type
+        ttk.Label(panel, text="Fields of " + card_type_selected, style="Heading.TLabel").pack() # title 
+        fields_tree = ttk.Treeview(panel, selectmode="browse", style="Body.Treeview", # table
                                    columns=("field", "type"), show="headings", height=8)
-        fields_tree.heading("field", text="field")
-        fields_tree.heading("type", text="type")
-        fields_tree.column("field", width=90)
-        fields_tree.column("type", width=90)
-        fields_tree.pack(side="left", anchor="n", padx=5)
+        fields_tree.heading("field", text="field") # heading 1 is field name
+        fields_tree.heading("type", text="type") # heading 2 is type (text/media)
+        fields_tree.column("field", width=90) # set heading 1 to have a width of 90
+        fields_tree.column("type", width=90) # set heading 2 to have a width of 90
+        fields_tree.pack(side="left", anchor="n", padx=5) # place the table
 
-        boxes = ttk.Frame(panel, style="Frame.TFrame")
+        boxes = ttk.Frame(panel, style="Frame.TFrame") # frame to hold entry boxes
 
-        frnt_lbl = ttk.Label(boxes, text="Front of Card", style="Body.TLabel")
+        frnt_lbl = ttk.Label(boxes, text="Front of Card", style="Body.TLabel") # label for front entry
 
+        # entry for fields which should be on the front of the card
         front_entry = Text(boxes, height=4, width=20, background=bg, foreground=fg,
                            insertbackground=fg, font=("Segoe UI", 12))
+        bck_lbl = ttk.Label(boxes, text="Back of Card", style="Body.TLabel") # label for back entry
 
-        bck_lbl = ttk.Label(boxes, text="Back of Card", style="Body.TLabel")
+        # entry for fields which should be on the back of the card
         back_entry = Text(boxes, height=4, width=20, background=bg, foreground=fg,
                           insertbackground=fg, font=("Segoe UI", 12))
 
-        save_button = ttk.Button(panel, text="Save", style="Body.TButton",
+        # button to save fields 
+        save_button = ttk.Button(boxes, text="Save", style="Body.TButton",
                                  command=lambda: save_field_configuration(save_button))
-
-
+        # place elements
         boxes.pack(side="left", anchor="n")
-        save_button.pack()
         frnt_lbl.pack(anchor="w")
         front_entry.pack()
         bck_lbl.pack(anchor="w")
         back_entry.pack()
+        save_button.pack()
 
-        front_fields, back_fields = [], []
-        for field, (side, field_type) in card_type_fields.items():
-            fields_tree.insert("", "end", values=(field, field_type))
-            if side in ("Front", "Both"):
-                front_fields.append(field)
-            if side in ("Back", "Both"):
-                back_fields.append(field)
-        front_entry.insert("1.0", "\n".join(front_fields))
-        back_entry.insert("1.0", "\n".join(back_fields))
+        front_fields = []
+        back_fields = []
 
-        field_row = ttk.Frame(boxes, style="Frame.TFrame")
-        field_row.pack(pady=10, anchor="w")
-        new_name = ttk.Entry(field_row, style="Body.TEntry", width=12)
-        new_type = ttk.Combobox(field_row, style="Body.TCombobox", width=8,
+        # insert data into table showing fields of a card_type
+        for field, (side, field_type) in card_type_fields.items(): # iterate through fields in card type
+            fields_tree.insert("", "end", values=(field, field_type)) # insert field_name and its type
+            if side in ("Front", "Both"): # if the field should be on the front
+                front_fields.append(field) # add to front values
+            if side in ("Back", "Both"): # if the field should be on the back
+                back_fields.append(field) # add to back values
+        front_entry.insert("1.0", "\n".join(front_fields)) # add a new line char
+        back_entry.insert("1.0", "\n".join(back_fields)) # add a new line char
+
+        field_row = ttk.Frame(boxes, style="Frame.TFrame") # create a frame for field entry boxes
+        field_row.pack(pady=10, anchor="w") # place it
+        new_name = ttk.Entry(field_row, style="Body.TEntry", width=12) # entry for name
+        new_type = ttk.Combobox(field_row, style="Body.TCombobox", width=8, # entry for type (values are Text/Image)
                                 values=["Text", "Image"], state="readonly")
 
+
+        # add new field button
         add_btn = ttk.Button(field_row, text="Add field", style="Body.TButton", command= lambda: add_field())
+        # place widgets
         new_name.pack(side="left", padx=2)
         new_type.pack(side="left", padx=2)
         add_btn.pack(side="left", padx=2)
 
         def add_field():
-            name = new_name.get().strip()
-            media_type = new_type.get().strip()
-            if not name or not media_type:
-                flash(add_btn, "Empty fields", "Add field")
-                return
-            existing = Data.get_file_data("card_types")[card_type_selected]
-            if name in existing:
-                flash(add_btn, "Name exists", "Add field")
-                return
+            # adds a new field to the card type defaultly places it on the front of the card
+            name = new_name.get().strip() # get entry data and remove whitespace
+            media_type = new_type.get().strip() # get entry data and remove whitespace
+            if not name or not media_type: # if either is now empty
+                flash(add_btn, "Empty fields", "Add field") # tell user
+                return # end
+            existing = Data.get_file_data("card_types")[card_type_selected] # get card type data
+            if name in existing: # if field name already exists (cannot repeat keys)
+                flash(add_btn, "Name exists", "Add field") # tell user
+                return # end
+            # else append existing file with new field (add it to the front at first)
             Data.save_to_file("card_types",
                               {card_type_selected: {**existing, name: ["Front", media_type]}})
             
-            fields_tree.insert("", "end", values=(name, media_type))
+            fields_tree.insert("", "end", values=(name, media_type)) # insert the new field into the table
+            # insert the new field into the front entry box at the end 
             front_entry.insert("end", ("\n" if front_entry.get("1.0", "end-1c") else "") + name)
-            new_name.delete(0, "end")
-            flash(add_btn, "Added", "Add field")
+            new_name.delete(0, "end") # remove data from new name entry
+            flash(add_btn, "Added", "Add field") # tell user 
 
-        # SAVE BUTTON
+
         def save_field_configuration(btn):
 
             # list of fields in front, and back 
@@ -261,32 +274,30 @@ def Card_Types_View(mainwindow):
             both_fields = list(set(fnt_entry_data).intersection(bck_entry_data))
 
             built_in_types = ["Basic", "Basic-&-Reversed","Entry","One-Sided"]
-            if card_type_selected in built_in_types:
-                messagebox.showerror("Cannot Append", "built in type", parent=window)
-                return
+            if card_type_selected in built_in_types: # if card is in existing types
+                messagebox.showerror("Cannot Append", "built in type", parent=window) # cant change
+                return # end
 
 
     
             # front
-            for field in fnt_entry_data:
-                if field in current_card_layout:
-                    if field in both_fields:
-                        new_data = {field: ["Both", current_card_layout[field][1]]}
-                        new_field_layout.update(new_data)
-                    else:
-                        new_data = {field: ["Front", current_card_layout[field][1]]}
+            for field in fnt_entry_data: # loop through fields in the front of the card
+                if field in current_card_layout: # if field exists in the card_type_selected
+                    if field not in both_fields: # if field is not on both sides
+                        new_data = {field: ["Front", current_card_layout[field][1]]} # update fields position to front
                         new_field_layout.update(new_data)
             # back
-            for field in bck_entry_data:
-                if field in current_card_layout:
-                    new_data = {field: ["Back", current_card_layout[field][1]]}
-                    new_field_layout.update(new_data)
+            for field in bck_entry_data: # loop through fields on the back of the card
+                if field in current_card_layout: # if field exists in the card_type_selected
+                    if field not in both_fields: # if field is not on both sides
+                        new_data = {field: ["Back", current_card_layout[field][1]]} # update fields position ot back
+                        new_field_layout.update(new_data) 
 
             # both
-            for field in both_fields:
-                if field in current_card_layout:
-                    new_data = {field: ["Both", current_card_layout[field][1]]}
-                    new_field_layout.update(new_data)
+            for field in both_fields: # iterate through fields on both sides
+                if field in current_card_layout: # if field in card type
+                    new_data = {field: ["Both", current_card_layout[field][1]]} # set it to exist on both sides
+                    new_field_layout.update(new_data) 
 
             # replace card type in file with new_card_type_field_layout
             Data.delete_in_file("card_types", card_type_selected)
